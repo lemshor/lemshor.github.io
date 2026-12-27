@@ -74,26 +74,65 @@
       var label = btn ? btn.textContent : '';
       if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
 
+      var localBackend = /^(127\.0\.0\.1|localhost)$/.test(window.location.hostname) &&
+        window.location.port === '3000';
       var payload = {};
       data.forEach(function (v, k) { payload[k] = String(v).trim(); });
       payload.page = window.location.pathname + window.location.search;
 
-      fetch(form.getAttribute('data-endpoint') || '/api/inquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).then(function (r) {
-        return r.json().then(function (j) { return { status: r.status, body: j }; })
-          .catch(function () { return { status: r.status, body: null }; });
-      }).then(function (res) {
-        if (!res.body || !res.body.ok) {
-          var err = (res.body && res.body.error) || 'The inquiry service is unavailable right now.';
-          showStatus(form, true, err + ' You can still reach us directly by email.', fallbackMailto(form));
+      var request;
+      if (localBackend) {
+        // Local preview with Node backend: store inquiry + show in admin.html
+        request = fetch(form.getAttribute('data-endpoint') || '/api/inquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (r) {
+          return r.json().then(function (j) { return { status: r.status, body: j }; })
+            .catch(function () { return { status: r.status, body: null }; });
+        }).then(function (res) {
+          if (!res.body || !res.body.ok) {
+            var err = (res.body && res.body.error) || 'The inquiry service is unavailable right now.';
+            return { ok: false, message: err + ' You can still reach us directly by email.' };
+          }
+          var msg = res.body.message || 'Your inquiry has been received.';
+          if (res.body.id && res.body.id !== 'IGNORED') msg += ' Reference: ' + res.body.id + '.';
+          return { ok: true, message: msg };
+        });
+      } else {
+        // Static hosting (GitHub Pages): deliver inquiry directly to sales@lemshor.com
+        var fd = new FormData();
+        Object.keys(payload).forEach(function (k) {
+          if (k !== 'website' && k !== 'page' && payload[k]) fd.append(k, payload[k]);
+        });
+        fd.append('_subject', 'New LEMSHOR Inquiry' + (payload.product ? ': ' + payload.product : ''));
+        fd.append('_template', 'table');
+        fd.append('_captcha', 'false');
+        fd.append('_honey', '');
+        request = fetch(form.getAttribute('data-formsubmit'), {
+          method: 'POST',
+          body: fd,
+          headers: { 'Accept': 'application/json' }
+        }).then(function (r) {
+          return r.json().then(function (j) { return { status: r.status, body: j }; })
+            .catch(function () { return { status: r.status, body: null }; });
+        }).then(function (res) {
+          var ok = res.status === 200 && res.body && String(res.body.success) === 'true';
+          return {
+            ok: ok,
+            message: ok
+              ? 'Thank you. Your inquiry has been delivered to our sales team and we will reply shortly.'
+              : 'Could not deliver your inquiry right now. Please send your request by email.'
+          };
+        });
+      }
+
+      request.then(function (res) {
+        if (!res.ok) {
+          showStatus(form, true, res.message, fallbackMailto(form));
           return;
         }
-        var msg = res.body.message || 'Your inquiry has been received.';
-        if (res.body.id && res.body.id !== 'IGNORED') msg += ' Reference: ' + res.body.id + '.';
-        showStatus(form, false, msg);
+        showStatus(form, false, res.message);
         form.reset();
         if (product && field) field.value = product;
       }).catch(function () {
