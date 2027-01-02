@@ -1,4 +1,4 @@
-# LEMSHOR — Jinan Lemshor CNC Equipment Co., Ltd.
+# LEMSHOR — Jinan Langshuo CNC Equipment Co., Ltd.
 Industrial laser equipment manufacturer in Jinan, China. Product specifications transcribed from Lemshor laser cutting machine catalog V2.0 and Lemshor laser marking machine catalog v1.0.
 
 ## Core pages
@@ -7,7 +7,7 @@ Industrial laser equipment manufacturer in Jinan, China. Product specifications 
 - [Equipment Engineering & Quality Control | LEMSHOR](https://www.lemshor.com/technology.html)
 - [Industry Applications | LEMSHOR Laser Solutions](https://www.lemshor.com/solutions.html)
 - [Installation, Training & After-Sales | LEMSHOR](https://www.lemshor.com/service.html)
-- [About LEMSHOR | Jinan Lemshor CNC Equipment Co., Ltd.](https://www.lemshor.com/about.html)
+- [About LEMSHOR | Jinan Langshuo CNC Equipment Co., Ltd.](https://www.lemshor.com/about.html)
 - [Contact LEMSHOR | Jinan, Shandong, China](https://www.lemshor.com/contact.html)
 - [Get a Machine Quotation | LEMSHOR](https://www.lemshor.com/quote.html)
 
